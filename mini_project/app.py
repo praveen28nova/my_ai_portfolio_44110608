@@ -1,6 +1,7 @@
 
 import streamlit as st
 import pandas as pd
+import os
 
 # Page configuration
 st.set_page_config(
@@ -34,8 +35,22 @@ try:
     if uploaded_file is not None:
         df = pd.read_csv(uploaded_file)
         st.success("Uploaded CSV successfully!")
+
     else:
-        df = pd.read_csv("data/fleet_service.csv")
+        CSV_PATH = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "data",
+            "fleet_service.csv"
+        )
+
+        if not os.path.exists(CSV_PATH):
+            st.error(
+                f"CSV file not found: {CSV_PATH}. "
+                "Please place fleet_service.csv inside the data folder."
+            )
+            st.stop()
+
+        df = pd.read_csv(CSV_PATH)
         st.info("Using the sample fleet dataset.")
 
     # Validate columns
@@ -217,8 +232,10 @@ try:
 
     st.bar_chart(cost_summary)
 
-    st.write("Total maintenance cost: ₹",
-             f"{df['cost'].sum():,.0f}")
+    st.write(
+        "Total maintenance cost: ₹",
+        f"{df['cost'].sum():,.0f}"
+    )
 
 except Exception as e:
     st.error(f"Unable to process the CSV: {e}")
